@@ -1,0 +1,21 @@
+{
+  "name": "study-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "frontend 면접 질문을 텔레그램으로 공부하고, 질문하면 바로 답변해주는 봇",
+  "scripts": {
+    "dev": "node --watch index.js",
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "grammy": "^1.30.0",
+    "node-cron": "^3.0.3",
+    "openai": "^4.67.3"
+  }
+}

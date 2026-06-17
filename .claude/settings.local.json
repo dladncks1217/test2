@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/im-uchan/Desktop/ui-components/**)",
+      "Read(//Users/im-uchan/Desktop/**)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm exec *)",
+      "Bash(pnpm build *)",
+      "Bash(node dist/index.js)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(node index.js)",
+      "Bash(node *)"
+    ]
+  }
+}

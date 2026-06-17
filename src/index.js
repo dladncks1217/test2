@@ -3,15 +3,20 @@ import { Bot, InlineKeyboard } from "grammy";
 import cron from "node-cron";
 import { answerQuestion } from "./answer.js";
 import { getAnswer, getByNum, pickRandom, questions } from "./content.js";
+import { appendTurn, getHistory, resetConversation } from "./conversation.js";
 import { allChatIds, getChat, markAsked, registerChat } from "./state.js";
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 if (!token) {
-  console.error("❌ TELEGRAM_BOT_TOKEN 이 설정되지 않았습니다. .env 를 확인하세요.");
+  console.error(
+    "❌ TELEGRAM_BOT_TOKEN 이 설정되지 않았습니다. .env 를 확인하세요.",
+  );
   process.exit(1);
 }
 if (!process.env.OPENAI_API_KEY) {
-  console.error("❌ OPENAI_API_KEY 가 설정되지 않았습니다. .env 를 확인하세요.");
+  console.error(
+    "❌ OPENAI_API_KEY 가 설정되지 않았습니다. .env 를 확인하세요.",
+  );
   process.exit(1);
 }
 
@@ -41,6 +46,7 @@ async function sendLong(chatId, text) {
 
 /** 문제 출제: 제목을 질문으로 보내고, 정답/다음 버튼을 붙인다. */
 async function sendQuestion(chatId, q) {
+  resetConversation(chatId); // 새 문제 → 자유 질문 대화 맥락 초기화
   markAsked(chatId, q.num);
   const kb = new InlineKeyboard()
     .text("📖 정답 보기", `reveal:${q.num}`)
@@ -130,11 +136,18 @@ bot.on("message:text", async (ctx) => {
 
   await ctx.replyWithChatAction("typing");
   try {
-    const reply = await answerQuestion(text);
+    const history = getHistory(ctx.chat.id);
+    const prompt =
+      text +
+      "\n너가 한 질문에 대한 답을 한거라면, 맞는지 틀린지 애매한지 먼저 답해줘. 맞는 기준은 핵심을 이야기했거나, 전반적으로 내용의 80%이상 정답이면 정답인거야. 핵심에서 엇나간거면 틀린거고.";
+    const reply = await answerQuestion(prompt, history);
     await sendLong(ctx.chat.id, reply);
+    appendTurn(ctx.chat.id, text, reply); // 같은 문제 맥락에 대화 누적
   } catch (err) {
     console.error("answer error:", err);
-    await ctx.reply("⚠️ 답변 생성 중 오류가 났어요. 잠시 후 다시 시도해 주세요.");
+    await ctx.reply(
+      "⚠️ 답변 생성 중 오류가 났어요. 잠시 후 다시 시도해 주세요.",
+    );
   }
 });
 
@@ -150,7 +163,10 @@ cron.schedule(
       try {
         const chatId = Number(id);
         const chat = getChat(chatId);
-        await bot.api.sendMessage(chatId, "☀️ 좋은 아침이에요! 오늘의 문제입니다.");
+        await bot.api.sendMessage(
+          chatId,
+          "☀️ 좋은 아침이에요! 오늘의 문제입니다.",
+        );
         await sendQuestion(chatId, pickRandom(chat.seen));
       } catch (err) {
         console.error(`자동 출제 실패 (${id}):`, err);

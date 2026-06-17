@@ -10,7 +10,9 @@
       "Bash(node dist/index.js)",
       "Bash(echo \"exit: $?\")",
       "Bash(node index.js)",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(awk '{print $2, $11, $12}')",
+      "Bash(kill 56636)"
     ]
   }
 }

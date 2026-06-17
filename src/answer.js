@@ -16,8 +16,11 @@ const SYSTEM_PROMPT = `당신은 프론트엔드 면접 스터디를 돕는 한�
 - 답변은 텔레그램 메시지에 맞게 너무 길지 않게, 마크다운(굵게/목록/코드) 을 활용해 정리합니다.
 - 모르면 모른다고 솔직히 말합니다.`;
 
-/** 사용자의 자유 질문에 답한다. 관련 콘텐츠를 검색해 근거로 함께 제공한다. */
-export async function answerQuestion(question) {
+/**
+ * 사용자의 자유 질문에 답한다. 관련 콘텐츠를 검색해 근거로 함께 제공한다.
+ * history: 같은 문제 맥락에서 오간 이전 대화(없으면 단독 답변).
+ */
+export async function answerQuestion(question, history = []) {
   const related = search(question, 2);
   const context = related
     .map((q) => `### ${q.title}\n${getAnswer(q)}`)
@@ -32,6 +35,7 @@ export async function answerQuestion(question) {
     temperature: 0.4,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
+      ...history,
       { role: "user", content: userContent },
     ],
   });
